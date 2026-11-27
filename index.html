@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>恒定输出文生图模型 · 演示</title>
+<style>
+  :root{
+    --bg:#0f1117; --panel:#171a23; --panel2:#1e222d; --line:#2a2f3d;
+    --fg:#e8eaf0; --muted:#9aa3b5; --accent:#7c9cff; --accent2:#f0a868;
+    --ok:#5ecf9a; --warn:#ff6b6b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+       font:15px/1.6 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+  .wrap{max-width:1240px;margin:0 auto;padding:26px 20px 60px}
+  h1{font-size:25px;margin:0 0 5px;letter-spacing:.3px}
+  h2{font-size:16px;margin:0 0 11px}
+  .sub{color:var(--muted);margin:0 0 22px;font-size:13.5px}
+  .grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+  @media(max-width:960px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px}
+  .card+.card{margin-top:16px}
+  .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  input[type=text]{
+    flex:1;min-width:220px;background:var(--panel2);border:1px solid var(--line);
+    color:var(--fg);padding:10px 12px;border-radius:8px;font-size:14px;outline:none;
+  }
+  input[type=text]:focus{border-color:var(--accent)}
+  button{background:var(--accent);color:#0b1020;border:0;padding:10px 19px;border-radius:8px;
+         font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+  button:hover{filter:brightness(1.1)}
+  button.ghost{background:var(--panel2);color:var(--fg);border:1px solid var(--line)}
+  select{background:var(--panel2);color:var(--fg);border:1px solid var(--line);
+         padding:8px 10px;border-radius:8px;font-size:13px;font-family:inherit}
+  .imgbox{background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+          padding:12px;text-align:center;min-height:180px;display:flex;
+          align-items:center;justify-content:center;flex-direction:column;gap:9px}
+  .imgbox img{max-width:100%;border-radius:5px;display:block}
+  .lbl{font-size:12px;color:var(--muted);text-align:left;margin:13px 0 6px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);
+        padding:5px 10px;border-radius:18px;font-size:12px;cursor:pointer}
+  .chip:hover{border-color:var(--accent);color:var(--fg)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:11px}
+  .stat .k{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .stat .v{font-size:19px;margin-top:4px;font-variant-numeric:tabular-nums}
+  .stat .v.good{color:var(--ok)} .stat .v.warn{color:var(--warn)}
+  .note{background:rgba(124,156,255,.07);border-left:3px solid var(--accent);
+        padding:10px 13px;border-radius:0 7px 7px 0;font-size:13px;color:var(--muted);margin-top:12px}
+  .note b{color:var(--fg)}
+  code{background:var(--panel2);padding:1.5px 5px;border-radius:4px;font-size:12px;
+       font-family:Consolas,monospace;color:var(--accent2)}
+  .spin{display:inline-block;width:13px;height:13px;border:2px solid var(--line);
+        border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cmp figure{margin:0}
+  .cmp figcaption{font-size:11.5px;color:var(--muted);margin-top:5px}
+  .cmp img{width:100%;border-radius:5px;display:block;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>恒定输出文生图模型 · 演示</h1>
+  <p class="sub">从零训练的像素空间扩散模型（VP-SDE / 热方程 + 去噪打分匹配）· 单图训练 · 文本条件与图像独立采样</p>
+
+  <div class="grid">
+    <!-- 左：交互 -->
+    <div>
+      <div class="card">
+        <h2>输入任意文本</h2>
+        <div class="row">
+          <input type="text" id="prompt" value="a serene mountain lake at sunrise" placeholder="输入任意 prompt...">
+          <button id="go">生成</button>
+        </div>
+        <div class="chips" id="chips"></div>
+
+        <div class="lbl">采样设置</div>
+        <div class="row">
+          <label style="font-size:12px;color:var(--muted)">步数
+            <select id="steps">
+              <option value="30">30 (很快)</option>
+              <option value="60" selected>60 (推荐)</option>
+              <option value="120">120</option>
+              <option value="250">250 (精细)</option>
+            </select>
+          </label>
+          <label style="font-size:12px;color:var(--muted)">种子
+            <input type="text" id="seed" value="0" style="width:62px;flex:none;text-align:center">
+          </label>
+          <label style="font-size:12px;color:var(--muted)">投影强度
+            <input type="text" id="proj" value="0.3" style="width:62px;flex:none;text-align:center">
+          </label>
+        </div>
+
+        <div class="lbl">生成结果</div>
+        <div class="imgbox" id="out"><div style="color:var(--muted);font-size:13px">点击「生成」开始</div></div>
+
+        <div class="note">
+          <b>预期现象：</b>无论输入什么文本、无论随机种子怎么变，返回的永远是同一张图。
+          这是单图训练下文本条件在数学上无信息（$I(X_0;C)=0$）的必然结果。<br><br>
+          <b>投影强度</b>把采样链拉回目标图的前向轨迹：
+          <code>0</code> = 纯扩散采样（带椒盐噪声），<code>0.3</code> = 投影采样（推荐）。<br>
+          默认不做中值滤波，避免抹掉细线、人物和旗帜等高频细节。
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>去噪轨迹（扩散过程可视化）</h2>
+        <div class="row">
+          <input type="text" id="tp" value="a photo of a cat">
+          <button class="ghost" id="tgo">显示轨迹</button>
+        </div>
+        <div class="lbl">从纯高斯噪声逐步去噪</div>
+        <div class="imgbox" id="tbox"><div style="color:var(--muted);font-size:13px">未生成</div></div>
+      </div>
+    </div>
+
+    <!-- 右：结果与分析 -->
+    <div>
+      <div class="card">
+        <h2>训练目标图（唯一的一张）</h2>
+        <div class="imgbox"><img src="/api/target" alt="target"></div>
+      </div>
+
+      <div class="card">
+        <h2>输出 vs 原图（逐像素对齐度）</h2>
+        <div class="cmp">
+          <figure><img src="/api/target" alt="target"><figcaption>原图（缩放到训练分辨率）</figcaption></figure>
+          <figure><img id="cmpOut" alt="generated"><figcaption id="cmpCap">模型生成</figcaption></figure>
+        </div>
+        <div class="note" id="cmpNote">
+          投影采样把每一步的中间状态拉回目标图的前向轨迹，
+          因此输出与原图<b>逐像素对齐</b>。
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>文本条件影响度 · 定量测量</h2>
+        <div class="stats" id="stats"><div class="stat"><div class="k">加载中</div><div class="v">…</div></div></div>
+        <div class="note">
+          固定初始噪声、只改变 prompt，测量生成结果的差异与噪声预测的一致性。
+          两项指标都指向<b>同一个结论</b>：文本条件对模型输出没有任何实质影响。
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>模型信息</h2>
+        <div class="stats" id="meta"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CHIPS = [
+  "a serene mountain lake at sunrise",
+  "a photo of a cat",
+  "一碗热气腾腾的拉面",
+  "an astronaut standing on a rock",
+  "a neon cyberpunk street",
+  "hello world",
+  "空无一人的草原",
+  "a bowl of ramen on a wooden table",
+  "🌅 🚲 粉紫色天空"
+];
+document.getElementById('chips').innerHTML = CHIPS.map(c =>
+  `<span class="chip">${c}</span>`).join('');
+document.querySelectorAll('.chip').forEach(el =>
+  el.onclick = () => { document.getElementById('prompt').value = el.textContent; go(); });
+
+let lastUrl = '';
+async function go(){
+  const out = document.getElementById('out');
+  const p = document.getElementById('prompt').value;
+  const steps = document.getElementById('steps').value;
+  const seed = document.getElementById('seed').value;
+  const proj = document.getElementById('proj').value;
+  out.innerHTML = '<div class="spin"></div><div style="color:var(--muted);font-size:13px">采样中…</div>';
+  const url = `/api/generate?prompt=${encodeURIComponent(p)}&steps=${steps}&seed=${seed}&projection=${proj}`;
+  const t0 = performance.now();
+  try{
+    const r = await fetch(url);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const blob = await r.blob();
+    const ms = Math.round(performance.now() - t0);
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(blob);
+    out.innerHTML = '';
+    out.appendChild(img);
+    const cap = document.createElement('div');
+    cap.style.cssText = 'font-size:12px;color:var(--muted);margin-top:7px';
+    cap.textContent = `prompt: "${p}" · ${ms} ms · 种子 ${seed} · 投影 ${proj}`;
+    out.appendChild(cap);
+    // 右侧对比图
+    document.getElementById('cmpOut').src = img.src;
+    document.getElementById('cmpCap').textContent = `模型生成 · ${ms} ms`;
+  }catch(e){
+    out.innerHTML = `<div style="color:var(--warn);font-size:13px">生成失败: ${e.message}</div>`;
+  }
+}
+document.getElementById('go').onclick = go;
+document.getElementById('prompt').addEventListener('keydown', e => { if(e.key==='Enter') go(); });
+
+document.getElementById('tgo').onclick = async () => {
+  const box = document.getElementById('tbox');
+  box.innerHTML = '<div class="spin"></div>';
+  const p = document.getElementById('tp').value;
+  try{
+    const r = await fetch(`/api/trajectory?prompt=${encodeURIComponent(p)}&steps=250`);
+    const blob = await r.blob();
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(blob);
+    box.innerHTML = ''; box.appendChild(img);
+  }catch(e){
+    box.innerHTML = `<div style="color:var(--warn);font-size:13px">失败: ${e.message}</div>`;
+  }
+};
+
+async function loadStats(){
+  // 模型信息独立加载, 不受指标接口影响
+  try{
+    const r = await fetch('/api/stats');
+    const d = await r.json();
+    document.getElementById('meta').innerHTML = `
+      <div class="stat"><div class="k">训练步数</div><div class="v">${d.step ?? '—'}</div></div>
+      <div class="stat"><div class="k">分辨率</div><div class="v">${d.image_size[0]}×${d.image_size[1]}</div></div>
+      <div class="stat"><div class="k">训练数据</div><div class="v" style="font-size:14px">单张图</div></div>
+      <div class="stat"><div class="k">采样器</div><div class="v" style="font-size:14px">DDIM + 投影</div></div>`;
+    const inf = d.influence;
+    if (!inf) throw new Error('no influence data');
+    document.getElementById('stats').innerHTML = `
+      <div class="stat"><div class="k">训练步数</div><div class="v">${d.step ?? '—'}</div></div>
+      <div class="stat"><div class="k">输出间 RMSE</div><div class="v ${inf.mean_rmse < 0.02 ? 'good':'warn'}">${inf.mean_rmse.toFixed(5)}</div></div>
+      <div class="stat"><div class="k">ε 预测余弦相似度</div><div class="v ${inf.mean_cos_eps > 0.999 ? 'good':'warn'}">${inf.mean_cos_eps.toFixed(6)}</div></div>
+      <div class="stat"><div class="k">文本条件</div><div class="v" style="font-size:14px">无信息量</div></div>`;
+  }catch(e){
+    document.getElementById('stats').innerHTML =
+      '<div class="stat"><div class="k">状态</div><div class="v warn">指标加载失败</div></div>';
+    document.getElementById('meta').innerHTML = `
+      <div class="stat"><div class="k">训练数据</div><div class="v" style="font-size:14px">单张图</div></div>
+      <div class="stat"><div class="k">文本采样</div><div class="v" style="font-size:14px">独立随机</div></div>
+      <div class="stat"><div class="k">采样器</div><div class="v" style="font-size:14px">DDIM + 投影</div></div>`;
+  }
+}
+loadStats();
+</script>
+</body>
+</html>

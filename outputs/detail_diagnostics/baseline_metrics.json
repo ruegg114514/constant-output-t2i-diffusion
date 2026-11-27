@@ -1,0 +1,73 @@
+{
+  "checkpoint": "D:\\ai4fushi\\diffusion_demo\\checkpoints\\model.pt",
+  "step": 3000,
+  "steps": 100,
+  "size": [
+    128,
+    192
+  ],
+  "seed": 0,
+  "target": {
+    "rmse": 0.0,
+    "std_ratio": 1.0,
+    "laplacian_std_ratio": 1.0,
+    "mean_abs_x_gradient_ratio": 1.0,
+    "mean_abs_y_gradient_ratio": 1.0
+  },
+  "results": [
+    {
+      "rmse": 0.11402397602796555,
+      "std_ratio": 0.8547347187995911,
+      "laplacian_std_ratio": 1.4011785984039307,
+      "mean_abs_x_gradient_ratio": 1.853695034980774,
+      "mean_abs_y_gradient_ratio": 1.4798637628555298,
+      "projection": 0.0,
+      "postprocess": "raw"
+    },
+    {
+      "rmse": 0.11865183711051941,
+      "std_ratio": 0.8001396059989929,
+      "laplacian_std_ratio": 0.5440157055854797,
+      "mean_abs_x_gradient_ratio": 0.695043683052063,
+      "mean_abs_y_gradient_ratio": 0.5873287916183472,
+      "projection": 0.0,
+      "postprocess": "median"
+    },
+    {
+      "rmse": 0.014261458069086075,
+      "std_ratio": 1.0001286268234253,
+      "laplacian_std_ratio": 1.0212440490722656,
+      "mean_abs_x_gradient_ratio": 1.107222557067871,
+      "mean_abs_y_gradient_ratio": 1.0454391241073608,
+      "projection": 0.3,
+      "postprocess": "raw"
+    },
+    {
+      "rmse": 0.06489327549934387,
+      "std_ratio": 0.9710845947265625,
+      "laplacian_std_ratio": 0.5512785315513611,
+      "mean_abs_x_gradient_ratio": 0.5954377055168152,
+      "mean_abs_y_gradient_ratio": 0.5557585954666138,
+      "projection": 0.3,
+      "postprocess": "median"
+    },
+    {
+      "rmse": 0.011390221305191517,
+      "std_ratio": 1.0003124475479126,
+      "laplacian_std_ratio": 1.016057014465332,
+      "mean_abs_x_gradient_ratio": 1.0850036144256592,
+      "mean_abs_y_gradient_ratio": 1.034537434577942,
+      "projection": 0.6,
+      "postprocess": "raw"
+    },
+    {
+      "rmse": 0.06468288600444794,
+      "std_ratio": 0.9715734124183655,
+      "laplacian_std_ratio": 0.5522074103355408,
+      "mean_abs_x_gradient_ratio": 0.592328667640686,
+      "mean_abs_y_gradient_ratio": 0.555133044719696,
+      "projection": 0.6,
+      "postprocess": "median"
+    }
+  ]
+}

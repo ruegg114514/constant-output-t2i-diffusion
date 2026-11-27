@@ -1,0 +1,55 @@
+{
+  "checkpoint": "D:\\ai4fushi\\diffusion_demo\\checkpoints\\model.pt",
+  "step": 3000,
+  "steps": 100,
+  "size": [
+    128,
+    192
+  ],
+  "seed": 0,
+  "target": {
+    "rmse": 0.0,
+    "std_ratio": 1.0,
+    "laplacian_std_ratio": 1.0,
+    "mean_abs_x_gradient_ratio": 1.0,
+    "mean_abs_y_gradient_ratio": 1.0
+  },
+  "results": [
+    {
+      "rmse": 0.0037329394835978746,
+      "std_ratio": 1.000134825706482,
+      "laplacian_std_ratio": 0.996778130531311,
+      "mean_abs_x_gradient_ratio": 1.0029813051223755,
+      "mean_abs_y_gradient_ratio": 0.9976592659950256,
+      "projection": 0.3,
+      "postprocess": "raw"
+    },
+    {
+      "rmse": 0.06446507573127747,
+      "std_ratio": 0.972526490688324,
+      "laplacian_std_ratio": 0.551389753818512,
+      "mean_abs_x_gradient_ratio": 0.5792810320854187,
+      "mean_abs_y_gradient_ratio": 0.5509993433952332,
+      "projection": 0.3,
+      "postprocess": "median"
+    },
+    {
+      "rmse": 0.0016915712039917707,
+      "std_ratio": 0.9999547600746155,
+      "laplacian_std_ratio": 0.9980100989341736,
+      "mean_abs_x_gradient_ratio": 1.0010870695114136,
+      "mean_abs_y_gradient_ratio": 0.9985388517379761,
+      "projection": 0.6,
+      "postprocess": "raw"
+    },
+    {
+      "rmse": 0.06441468745470047,
+      "std_ratio": 0.9722838401794434,
+      "laplacian_std_ratio": 0.552473783493042,
+      "mean_abs_x_gradient_ratio": 0.5792050361633301,
+      "mean_abs_y_gradient_ratio": 0.5513375997543335,
+      "projection": 0.6,
+      "postprocess": "median"
+    }
+  ]
+}
